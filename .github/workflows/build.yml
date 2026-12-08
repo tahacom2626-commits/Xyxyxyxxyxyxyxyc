@@ -3,7 +3,8 @@ name: Build TAHA MUSIC APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
@@ -19,23 +20,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract ZIP
-        run: |
-          mkdir extracted
-          unzip -q "$(find . -maxdepth 1 -name '*.zip' | head -n 1)" -d extracted
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: |
-          PROJECT=$(find extracted -name settings.gradle.kts -printf '%h\n' | head -n 1)
-          gradle -p "$PROJECT" assembleDebug
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: TAHA-MUSIC-APK
-          path: extracted/**/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
